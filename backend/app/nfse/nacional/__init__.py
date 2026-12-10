@@ -11,14 +11,16 @@ NS = "http://www.sped.fazenda.gov.br/nfse"
 VERSAO_LEIAUTE = "1.01"
 VER_APLIC = "nfse-1.1"
 
-# Dois leiautes convivem ate 30/11/2026 (comunicados CGNFS-e de 20/10 e
-# 29/10/2026): a producao segue a NT 004 (com o tpRetPisCofins da NT 007) e a
-# producao restrita ja roda a NT 009, que entra na producao em 01/12/2026. Na
-# DPS que este sistema monta, a unica diferenca e o finNFSe obrigatorio em
-# infDPS. Se o governo adiar a data, basta mudar INICIO_NT009_PRODUCAO.
+# Dois leiautes convivem. A producao segue a NT 004 (com o tpRetPisCofins da
+# NT 007) e a producao restrita roda a NT 009 (finNFSe obrigatorio em infDPS e
+# xDescServ no fim de cServ). O governo nao trocou o leiaute do endpoint atual
+# de producao: a NT 009 saiu em endpoints novos (comunicado CGNFS-e de
+# 04/12/2026, atualizado em 08/12/2026), e mandar finNFSe para o atual da
+# E1235. Por isso a producao nao vira por data. A troca vem junto com a
+# migracao para os endpoints novos; o fim dos atuais ainda sera anunciado.
 LEIAUTE_NT004 = "nt004"
 LEIAUTE_NT009 = "nt009"
-INICIO_NT009_PRODUCAO = date(2026, 12, 1)
+INICIO_NT009_PRODUCAO = date.max
 
 _PASTA_SCHEMAS = {
     LEIAUTE_NT004: "nacional/1.01",
