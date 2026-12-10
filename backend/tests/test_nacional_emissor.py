@@ -397,14 +397,15 @@ class TestLeiauteNaProducao:
         assert dps.findtext(f".//{_q('tpAmb')}") == "1"
         validar(dps, schema_dps(LEIAUTE_NT009))
 
-    def test_producao_fica_no_nt004_antes_da_data_de_corte(
-        self, session, cfg_nacional, sefin, cert_e_chave, monkeypatch  # noqa: F811
+    def test_producao_envia_no_leiaute_do_endpoint_atual(
+        self, session, cfg_nacional, sefin, cert_e_chave  # noqa: F811
     ):
-        monkeypatch.setattr(nacional, "INICIO_NT009_PRODUCAO", date(2999, 1, 1))
+        # Com finNFSe o endpoint de producao recusa a DPS com E1235.
         cert, key = cert_e_chave
         sefin["fake"].emitir_efeitos = [resposta_autorizada()]
         emitir(payload(), session, None, cert, key)
         dps = _dps(sefin["fake"].enviadas[0])
+        assert dps.findtext(f".//{_q('tpAmb')}") == "1"
         assert dps.find(f".//{_q('finNFSe')}") is None
 
 

@@ -203,8 +203,8 @@ class TestDps:
 
 
 class TestLeiaute:
-    """NT 004 na producao ate 30/11/2026; NT 009 na producao restrita desde
-    20/10/2026 e na producao a partir de 01/12/2026."""
+    """Producao na NT 004, que e o que o endpoint atual aceita; producao
+    restrita na NT 009 desde 20/10/2026."""
 
     def test_homologacao_usa_nt009(self):
         assert leiaute_vigente(True, date(2026, 11, 17)) == LEIAUTE_NT009
@@ -212,8 +212,10 @@ class TestLeiaute:
     def test_producao_usa_nt004_ate_30_11(self):
         assert leiaute_vigente(False, date(2026, 11, 30)) == LEIAUTE_NT004
 
-    def test_producao_usa_nt009_a_partir_de_01_12(self):
-        assert leiaute_vigente(False, date(2026, 12, 1)) == LEIAUTE_NT009
+    @pytest.mark.parametrize("hoje", [date(2026, 12, 10), date(2027, 1, 1)])
+    def test_producao_continua_na_nt004_depois_de_01_12(self, hoje):
+        # A NT 009 saiu em endpoints novos; o endpoint atual nao mudou.
+        assert leiaute_vigente(False, hoje) == LEIAUTE_NT004
 
     def test_dps_nt009_tem_finnfse_depois_de_tpemit(self, cert_e_chave):
         cert, key = cert_e_chave
