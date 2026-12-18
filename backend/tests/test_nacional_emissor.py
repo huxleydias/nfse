@@ -1,6 +1,6 @@
 """Emissao e cancelamento no ambiente nacional com Sefin simulada."""
 import json
-from datetime import date
+from datetime import date, datetime, timedelta
 
 import pytest
 from lxml import etree
@@ -18,8 +18,11 @@ from app.nfse.emitter import (
 )
 from app.nfse import nacional
 from app.nfse.nacional import (
+    FUSO_BRASILIA,
     LEIAUTE_NT009,
+    MARGEM_DHEMI_SEGUNDOS,
     NS,
+    agora_brasilia,
     hoje_brasilia,
     leiaute_vigente,
     schema_dps,
@@ -156,6 +159,13 @@ class TestEmissao:
 
         dps = _dps(sefin["fake"].enviadas[0])
         validar(dps, schema_dps(leiaute_vigente(False, hoje_brasilia())))
+        dh_emi = datetime.fromisoformat(dps.findtext(f".//{_q('dhEmi')}"))
+        atraso = agora_brasilia() - dh_emi
+        assert timedelta(seconds=MARGEM_DHEMI_SEGUNDOS - 2) <= atraso <= timedelta(
+            seconds=MARGEM_DHEMI_SEGUNDOS + 2
+        ) or dh_emi == agora_brasilia().replace(hour=0, minute=0, second=0)
+        assert dh_emi.tzinfo is not None
+        assert dh_emi.utcoffset() == FUSO_BRASILIA.utcoffset(dh_emi)
         assert dps.findtext(f".//{_q('tpAmb')}") == "1"
         assert dps.findtext(f".//{_q('IM')}") == "12345678"
         assert "<DPS" in nota.xml_enviado and "<NFSe" in nota.xml_retorno

@@ -68,6 +68,21 @@ def hoje_brasilia() -> date:
     return agora_brasilia().date()
 
 
+# Sefin Nacional vem recusando DPS com E0008 quando dhEmi e o instante
+# atual: o relogio de processamento deles atrasa alguns segundos em
+# relacao ao horario oficial. Recuar 60s cobre essa folga. O recuo nao
+# atravessa a meia-noite de Brasilia, senao a competencia do dia fica
+# posterior ao dhEmi (E0015).
+MARGEM_DHEMI_SEGUNDOS = 60
+
+
+def agora_emissao() -> datetime:
+    agora = agora_brasilia()
+    recuado = agora - timedelta(seconds=MARGEM_DHEMI_SEGUNDOS)
+    inicio = agora.replace(hour=0, minute=0, second=0)
+    return inicio if recuado < inicio else recuado
+
+
 def url_consulta_publica(chave_acesso: str, homologacao: bool = False) -> str:
     """Link oficial da nota, o mesmo do QR Code do DANFSe (NT 008).
 

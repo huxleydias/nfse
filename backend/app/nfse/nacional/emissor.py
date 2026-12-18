@@ -27,7 +27,7 @@ from app.nfse.xsd_validator import validar
 from . import (
     AMBIENTE_HOMOLOGACAO,
     AMBIENTE_PRODUCAO,
-    agora_brasilia,
+    agora_emissao,
     hoje_brasilia,
     leiaute_vigente,
     schema_dps,
@@ -139,7 +139,7 @@ def _dados_dps(cfg, payload, servico, serie, numero, competencia, homologacao, l
     return {
         "tp_amb": 2 if homologacao else 1,
         "leiaute": leiaute,
-        "dh_emi": agora_brasilia(),
+        "dh_emi": agora_emissao(),
         "serie": serie,
         "numero": numero,
         "competencia": competencia,
@@ -287,7 +287,7 @@ def cancelar_nacional(nota: Nota, session, cfg: dict, cert, private_key,
 
     homologacao = nota.ambiente == AMBIENTE_HOMOLOGACAO
     root = build_pedido_cancelamento(
-        2 if homologacao else 1, agora_brasilia(), cfg["prestador"]["cnpj"],
+        2 if homologacao else 1, agora_emissao(), cfg["prestador"]["cnpj"],
         nota.chave_acesso, motivo_codigo, texto,
     )
     assinar(root, root[0], cert, private_key)

@@ -78,6 +78,7 @@ Fatos que custaram caro descobrir:
 - Edicao da config passa por `app/models/config_edicao.py` (API e MCP): normaliza codigos com pontuacao (08.02.01, 1.2205.19.00) e numeros com virgula, valida e grava. O ISS fica guardado em fracao (0.02) e o percentual do Simples em porcentagem (11.2); a tela e o MCP mostram e recebem os dois em porcentagem. `atualizar_configuracao` no MCP nao muda `modo_teste` nem o certificado, de proposito.
 - Dois leiautes: producao na NT 004, producao restrita na NT 009 (finNFSe obrigatorio em infDPS e xDescServ no fim de cServ, depois de cNBS). A producao NAO vira por data (`INICIO_NT009_PRODUCAO = date.max`): a NT 009 saiu em 08/12/2026 em endpoints novos e o atual segue na NT 004, recusando finNFSe com E1235. Virar o leiaute so junto com a troca dos endpoints.
 - Colunas novas entram no banco existente pelo `init_db` (`ALTER TABLE ADD COLUMN` para o que faltar), sem framework de migracao.
+- E0008 (dhEmi posterior ao processamento): o container Railway esta em UTC, sem `TZ`, e o codigo grava dhEmi com `-03:00` a partir do relogio UTC, o que esta certo. A Sefin atrasa alguns segundos; mandar o instante atual faz a DPS parecer do futuro. `agora_emissao()` recua 60s e nao atravessa a meia-noite de Brasilia (E0015).
 
 ## Comandos
 
